@@ -37,6 +37,7 @@ constexpr Pin CanResetPin_EXP1HCL_v1 = PortAPin(0);
 constexpr Pin CanResetPin_EXP1HCL_v2 = PortAPin(27);	// same as DRIVER_DIR pin
 constexpr Pin CanResetPin_M23CL = PortAPin(0);
 constexpr Pin CanResetPin_TOOL1RR = PortAPin(10);		// same as DRIVER_DIR pin
+constexpr Pin CanResetPin_TOOL1SE = PortAPin(25);		// same as DRIVER_DIR pin
 constexpr Pin CanResetPin_F3PTB = PortAPin(10);			// same as DRIVER_DIR pin
 constexpr Pin CanResetPin_TOOLINDX = PortBPin(23);		// same as DRIVER_DIR pin
 
@@ -48,7 +49,7 @@ constexpr CanParameters CanParams_EXP3HC =
 	.pinsFunction = GpioPinFunction::H
 };
 
-constexpr CanParameters CanParams_TOOL1RR_F3PTB_EXP1HCL_M23CL =
+constexpr CanParameters CanParams_TOOL1RR_TOOL1SE_F3PTB_EXP1HCL_M23CL =
 {
 	.instanceNumber = 0,
 	.txPin = PortAPin(22),

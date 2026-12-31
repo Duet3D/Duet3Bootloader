@@ -49,6 +49,7 @@ constexpr const char* BoardTypeNames[] =
 	// SAME51G19 boards
 	"M23CL",
 	"F3PTB",
+	"TOOL1SE",
 	"TOOL1RR",
 	"EXP1HCL",
 	"EXP1HCL",
@@ -66,6 +67,7 @@ constexpr unsigned int BoardTypeVersions[] =
 	0,
 	0,
 	0,
+	0,
 	1,		// EXP1HCL version 2.x
 	0,		// EXP1HCL version 1.x
 	0,
@@ -77,6 +79,7 @@ constexpr CanAddress DefaultCanAddresses[] =
 	CanId::Exp3HCFirmwareUpdateAddress,		// 3HC
 	CanId::Exp1HCLBoardDefaultAddress,		// M23CL is the same as 1HCL
 	CanId::ToolBoardDefaultAddress,			// F3PTB
+	CanId::ToolBoardDefaultAddress,			// TOOL1SE
 	CanId::ToolBoardDefaultAddress,			// TOOL1RR
 	CanId::Exp1HCLBoardDefaultAddress,		// EXP1HCL v1.x
 	CanId::Exp1HCLBoardDefaultAddress,		// EXP1HCL v2.x
@@ -89,6 +92,7 @@ constexpr const Pin *LedPinsTables[] =
 	LedPins_EXP3HC,							// EXP3HC 1.02 and earlier
 	LedPins_M23CL,
 	LedPins_standard,						// F3PTB
+	LedPins_standard,						// TOOL1SE
 	LedPins_standard,						// TOOL1RR
 	LedPins_standard,						// EXP1HCL 1.x
 	LedPins_standard,						// EXP1HCL 2.x
@@ -101,6 +105,7 @@ constexpr bool LedActiveHigh[] =
 	LedActiveHigh_EXP3HC,					// EXP3HC 1.02 and earlier
 	LedActiveHigh_M23CL,
 	LedActiveHigh_standard,					// F3PTB
+	LedActiveHigh_standard,					// TOOL1SE
 	LedActiveHigh_standard,					// TOOL1RR
 	LedActiveHigh_standard,					// EXP1HCL 1.x
 	LedActiveHigh_standard,					// EXP1HCL 2.x
@@ -113,6 +118,7 @@ constexpr Pin CanResetPins[] =
 	NoPin,
 	CanResetPin_M23CL,
 	CanResetPin_F3PTB,
+	CanResetPin_TOOL1SE,
 	CanResetPin_TOOL1RR,
 	CanResetPin_EXP1HCL_v2,
 	CanResetPin_EXP1HCL_v1,
@@ -125,6 +131,7 @@ constexpr float BoardTypeFractions_SAME51G[] =
 {
 	4.7/(4.7 + 60.4),						// M23CL has 4K7 lower resistor, 60K4 upper
 	2.4/(2.4 + 15.0),						// F3PTB has 2K4 lower, 15K upper
+	1.0/(1.0 + 3.0),						// TOOL1SE has 1K lower, 3K upper
 	10.0/(10.0 + 10.0),						// TOOL1RR has 10K lower, 10K upper
 	25.5/(16.0 + 25.5),						// EXP1HCL 2.0 has 25K lower resistor, 16K upper
 	10.0/(1.0 + 10.0),						// EXP1HCL 1.x has 10K lower resistor, 1K upper
@@ -144,6 +151,7 @@ constexpr uint16_t BoardIdDecisionPoints_SAME51G[] =
 	(uint16_t)((BoardTypeFractions_SAME51G[1] + BoardTypeFractions_SAME51G[2]) * (AdcRange/2)),
 	(uint16_t)((BoardTypeFractions_SAME51G[2] + BoardTypeFractions_SAME51G[3]) * (AdcRange/2)),
 	(uint16_t)((BoardTypeFractions_SAME51G[3] + BoardTypeFractions_SAME51G[4]) * (AdcRange/2)),
+	(uint16_t)((BoardTypeFractions_SAME51G[4] + BoardTypeFractions_SAME51G[5]) * (AdcRange/2)),
 };
 
 static_assert(ARRAY_SIZE(BoardIdDecisionPoints_SAME51G) + 1 == NumBoardTypes_SAME51G);
@@ -167,8 +175,8 @@ static unsigned int ReadAndQuantise(uint8_t chan, const uint16_t decisionPoints[
 //	0x61810302	SAME51J19A
 //	0x61810303	SAME51J18A
 //	0x61810304	SAME51J20A
-//	0x61810305	SAME51G19A	EXP1HCL or M23CL or TOOL1RR or F3PTB
-//	0x61810306	SAME51G18A	EXP1HCL or M23CL or TOOL1RR or F3PTB
+//	0x61810305	SAME51G19A	EXP1HCL or M23CL or TOOL1RR or TOOL1SE or F3PTB
+//	0x61810306	SAME51G18A	EXP1HCL or M23CL or TOOL1RR or TOOL1SE or F3PTB
 //  0x61849399	SAME54P20A	EXP3HC 1.03
 // Bits 8-15 (03 in the above) identify the die and revision number, so may be subject to change
 
@@ -234,7 +242,7 @@ bool IdentifyBoard(CanAddress& defaultAddress, bool& doHardwareReset, const CanP
 		SetPinMode(CanResetPins[boardTypeIndex], INPUT_PULLUP, false);
 		delayMicroseconds(100);
 		doHardwareReset = !digitalRead(CanResetPins[boardTypeIndex]);
-		canParams = &CanParams_TOOL1RR_F3PTB_EXP1HCL_M23CL;
+		canParams = &CanParams_TOOL1RR_TOOL1SE_F3PTB_EXP1HCL_M23CL;
 		return true;
 	}
 
